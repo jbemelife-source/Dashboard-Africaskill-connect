@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DEVZONE Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-mark">DZ</div>
+                <div class="logo-text">DEVZONE</div>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" data-section="dashboard">Dashboard</li>
+                    <li data-section="users">Users</li>
+                    <li data-section="transactions">Transactions</li>
+                    <li data-section="messages">Messages</li>
+                    <li data-section="notifications">Notifications</li>
+                    <li data-section="settings">Settings</li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">© DEVZONE</div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+            <header class="topbar">
+                <button id="sidebarToggle" class="icon-btn" title="Toggle Sidebar">☰</button>
+                <h1>Devzone Admin</h1>
+                <button id="themeToggle" class="icon-btn" title="Toggle Theme">🌗</button>
+            </header>
+
+            <div class="search-bar">
+                <input id="globalSearch" class="search" placeholder="Search users or transactions..." />
+            </div>
+
+            <!-- CONTENT SECTIONS -->
+            <section id="dashboard" class="section active">
+                <h1>Overview</h1>
+                <div class="cards">
+                    <div class="card">
+                        <small>Active Users</small>
+                        <div id="userCount" class="metric">—</div>
+                    </div>
+                    <div class="card">
+                        <small>Total Revenue (30d)</small>
+                        <div id="revCount" class="metric">—</div>
+                    </div>
+                    <div class="card">
+                        <small>Transactions (30d)</small>
+                        <div id="txCount" class="metric">—</div>
+                    </div>
+                    <div class="card">
+                        <small>Unread Messages</small>
+                        <div id="msgCount" class="metric">—</div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Revenue (30 days)</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="chart-card small">
+                        <h3>User Roles</h3>
+                        <canvas id="rolesChart"></canvas>
+                    </div>
+                    <div class="chart-card small">
+                        <h3>Transaction Types</h3>
+                        <canvas id="txTypeChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="users" class="section">
+                <h1>Users</h1>
+
+                <div class="user-controls">
+                    <input id="userSearch" placeholder="Search users..." />
+                    <button id="addUserBtn" class="btn">+ Add New User</button>
+                </div>
+
+                <table id="usersTable" class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- rows appended by JS -->
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="transactions" class="section">
+                <h1>Transactions</h1>
+                <div class="card">
+                    <table id="allTxTable" class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="messages" class="section">
+                <h1>Messages</h1>
+                <ul id="messageList" class="list"></ul>
+            </section>
+
+            <section id="notifications" class="section">
+                <h1>Notifications Log</h1>
+                <ul id="notificationLog" class="list"></ul>
+            </section>
+
+            <section id="settings" class="section">
+                <h1>Settings</h1>
+
+                <div class="card">
+                    <h3>Preferences</h3>
+                    <div class="setting-row">
+                        <label>Email alerts</label>
+                        <label class="switch">
+                            <input id="toggleEmail" type="checkbox"><span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <label>Push notifications</label>
+                        <label class="switch">
+                            <input id="togglePush" type="checkbox"><span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <label>Auto updates</label>
+                        <label class="switch">
+                            <input id="toggleAuto" type="checkbox"><span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div style="margin-top:12px">
+                        <button id="saveSettingsBtn" class="btn">Save Settings</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New User</h3>
+            <form id="addUserForm">
+                <input id="newName" placeholder="Full name" required />
+                <input id="newEmail" type="email" placeholder="Email" required />
+                <select id="newRole" required>
+                    <option>Admin</option>
+                    <option>Developer</option>
+                    <option>Support</option>
+                    <option>Designer</option>
+                </select>
+                <div class="modal-actions">
+                    <button type="submit" class="btn">Add user</button>
+                    <button type="button" id="closeAddUser" class="btn ghost">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification container -->
+    <div id="notificationWrap" class="notification-wrap" aria-live="polite"></div>
+
+    <footer class="footer">Devzone-Admin | All Rights Reserved</footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
